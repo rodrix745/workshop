@@ -1,0 +1,509 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs_Proc_04" targetNamespace="http://finlearn.unal.edu.co/bpmn" exporter="FINLEARN Workshop 2 - corrected" exporterVersion="3.0">
+  <bpmn:process id="Proc_04" name="04 - Budget planning and AI explanation" isExecutable="false">
+    <bpmn:startEvent id="s4" name="Start">
+      <bpmn:outgoing>f04_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:exclusiveGateway id="g_reenter">
+      <bpmn:incoming>f04_1</bpmn:incoming>
+      <bpmn:incoming>f04_9</bpmn:incoming>
+      <bpmn:outgoing>f04_2</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_enter" name="Enter income, fixed expenses + goal">
+      <bpmn:incoming>f04_2</bpmn:incoming>
+      <bpmn:outgoing>f04_3</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_reval">
+      <bpmn:incoming>f04_3</bpmn:incoming>
+      <bpmn:incoming>f04_22</bpmn:incoming>
+      <bpmn:outgoing>f04_4</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_valamt" name="Validate amounts + required data">
+      <bpmn:incoming>f04_4</bpmn:incoming>
+      <bpmn:outgoing>f04_5</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_inputok" name="Input data valid?">
+      <bpmn:incoming>f04_5</bpmn:incoming>
+      <bpmn:outgoing>f04_6</bpmn:outgoing>
+      <bpmn:outgoing>f04_7</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_valerr" name="Show validation errors">
+      <bpmn:incoming>f04_6</bpmn:incoming>
+      <bpmn:outgoing>f04_8</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_selrule" name="Select published allocation rule">
+      <bpmn:incoming>f04_7</bpmn:incoming>
+      <bpmn:outgoing>f04_10</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_correct4" name="Correct values">
+      <bpmn:incoming>f04_8</bpmn:incoming>
+      <bpmn:outgoing>f04_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_recheckrule">
+      <bpmn:incoming>f04_10</bpmn:incoming>
+      <bpmn:incoming>f04_16</bpmn:incoming>
+      <bpmn:outgoing>f04_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_checkrule" name="Check rule status + total = 100%">
+      <bpmn:incoming>f04_11</bpmn:incoming>
+      <bpmn:outgoing>f04_12</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_ruleok" name="Rule valid?">
+      <bpmn:incoming>f04_12</bpmn:incoming>
+      <bpmn:outgoing>f04_13</bpmn:outgoing>
+      <bpmn:outgoing>f04_14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_explainrule" name="Explain rule issue">
+      <bpmn:incoming>f04_13</bpmn:incoming>
+      <bpmn:outgoing>f04_15</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_calc" name="Calculate category allocations">
+      <bpmn:incoming>f04_14</bpmn:incoming>
+      <bpmn:outgoing>f04_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_chooserule" name="Choose another rule">
+      <bpmn:incoming>f04_15</bpmn:incoming>
+      <bpmn:outgoing>f04_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_checkfx" name="Check fixed expenses vs allocations">
+      <bpmn:incoming>f04_17</bpmn:incoming>
+      <bpmn:outgoing>f04_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_feasible" name="Budget feasible?">
+      <bpmn:incoming>f04_18</bpmn:incoming>
+      <bpmn:outgoing>f04_19</bpmn:outgoing>
+      <bpmn:outgoing>f04_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_flag" name="Flag deficit / infeasible category">
+      <bpmn:incoming>f04_19</bpmn:incoming>
+      <bpmn:outgoing>f04_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_display" name="Display budget results + chart">
+      <bpmn:incoming>f04_20</bpmn:incoming>
+      <bpmn:outgoing>f04_23</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_adjust" name="Adjust budget inputs">
+      <bpmn:incoming>f04_21</bpmn:incoming>
+      <bpmn:outgoing>f04_22</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_saveplan" name="Save plan version">
+      <bpmn:incoming>f04_23</bpmn:incoming>
+      <bpmn:outgoing>f04_24</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_consent" name="AI consent given?">
+      <bpmn:incoming>f04_24</bpmn:incoming>
+      <bpmn:outgoing>f04_25</bpmn:outgoing>
+      <bpmn:outgoing>f04_26</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_aggregate" name="Prepare aggregate numeric data only">
+      <bpmn:incoming>f04_25</bpmn:incoming>
+      <bpmn:outgoing>f04_27</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_skipai" name="Skip AI; use predefined guidance">
+      <bpmn:incoming>f04_26</bpmn:incoming>
+      <bpmn:outgoing>f04_33</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_reqai" name="Request AI explanation">
+      <bpmn:incoming>f04_27</bpmn:incoming>
+      <bpmn:outgoing>f04_28</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_airesp" name="Valid response within 10 sec?">
+      <bpmn:incoming>f04_28</bpmn:incoming>
+      <bpmn:outgoing>f04_29</bpmn:outgoing>
+      <bpmn:outgoing>f04_30</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_ailbl" name="Show AI-labelled explanation">
+      <bpmn:incoming>f04_29</bpmn:incoming>
+      <bpmn:outgoing>f04_31</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_predef" name="Use predefined explanation">
+      <bpmn:incoming>f04_30</bpmn:incoming>
+      <bpmn:outgoing>f04_32</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_merge4">
+      <bpmn:incoming>f04_31</bpmn:incoming>
+      <bpmn:incoming>f04_32</bpmn:incoming>
+      <bpmn:incoming>f04_33</bpmn:incoming>
+      <bpmn:outgoing>f04_34</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_review" name="Review saved budget">
+      <bpmn:incoming>f04_34</bpmn:incoming>
+      <bpmn:outgoing>f04_35</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="e_done4" name="End">
+      <bpmn:incoming>f04_35</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f04_1" sourceRef="s4" targetRef="g_reenter"/>
+    <bpmn:sequenceFlow id="f04_2" sourceRef="g_reenter" targetRef="t_enter"/>
+    <bpmn:sequenceFlow id="f04_3" sourceRef="t_enter" targetRef="g_reval"/>
+    <bpmn:sequenceFlow id="f04_4" sourceRef="g_reval" targetRef="t_valamt"/>
+    <bpmn:sequenceFlow id="f04_5" sourceRef="t_valamt" targetRef="g_inputok"/>
+    <bpmn:sequenceFlow id="f04_6" sourceRef="g_inputok" targetRef="t_valerr" name="No"/>
+    <bpmn:sequenceFlow id="f04_7" sourceRef="g_inputok" targetRef="t_selrule" name="Yes"/>
+    <bpmn:sequenceFlow id="f04_8" sourceRef="t_valerr" targetRef="t_correct4"/>
+    <bpmn:sequenceFlow id="f04_9" sourceRef="t_correct4" targetRef="g_reenter" name="Re-enter values"/>
+    <bpmn:sequenceFlow id="f04_10" sourceRef="t_selrule" targetRef="g_recheckrule"/>
+    <bpmn:sequenceFlow id="f04_11" sourceRef="g_recheckrule" targetRef="t_checkrule"/>
+    <bpmn:sequenceFlow id="f04_12" sourceRef="t_checkrule" targetRef="g_ruleok"/>
+    <bpmn:sequenceFlow id="f04_13" sourceRef="g_ruleok" targetRef="t_explainrule" name="No"/>
+    <bpmn:sequenceFlow id="f04_14" sourceRef="g_ruleok" targetRef="t_calc" name="Yes"/>
+    <bpmn:sequenceFlow id="f04_15" sourceRef="t_explainrule" targetRef="t_chooserule"/>
+    <bpmn:sequenceFlow id="f04_16" sourceRef="t_chooserule" targetRef="g_recheckrule" name="Recheck rule"/>
+    <bpmn:sequenceFlow id="f04_17" sourceRef="t_calc" targetRef="t_checkfx"/>
+    <bpmn:sequenceFlow id="f04_18" sourceRef="t_checkfx" targetRef="g_feasible"/>
+    <bpmn:sequenceFlow id="f04_19" sourceRef="g_feasible" targetRef="t_flag" name="No"/>
+    <bpmn:sequenceFlow id="f04_20" sourceRef="g_feasible" targetRef="t_display" name="Yes"/>
+    <bpmn:sequenceFlow id="f04_21" sourceRef="t_flag" targetRef="t_adjust"/>
+    <bpmn:sequenceFlow id="f04_22" sourceRef="t_adjust" targetRef="g_reval" name="Revalidate"/>
+    <bpmn:sequenceFlow id="f04_23" sourceRef="t_display" targetRef="t_saveplan"/>
+    <bpmn:sequenceFlow id="f04_24" sourceRef="t_saveplan" targetRef="g_consent"/>
+    <bpmn:sequenceFlow id="f04_25" sourceRef="g_consent" targetRef="t_aggregate" name="Yes"/>
+    <bpmn:sequenceFlow id="f04_26" sourceRef="g_consent" targetRef="t_skipai" name="No"/>
+    <bpmn:sequenceFlow id="f04_27" sourceRef="t_aggregate" targetRef="t_reqai"/>
+    <bpmn:sequenceFlow id="f04_28" sourceRef="t_reqai" targetRef="g_airesp"/>
+    <bpmn:sequenceFlow id="f04_29" sourceRef="g_airesp" targetRef="t_ailbl" name="Yes"/>
+    <bpmn:sequenceFlow id="f04_30" sourceRef="g_airesp" targetRef="t_predef" name="No"/>
+    <bpmn:sequenceFlow id="f04_31" sourceRef="t_ailbl" targetRef="g_merge4"/>
+    <bpmn:sequenceFlow id="f04_32" sourceRef="t_predef" targetRef="g_merge4"/>
+    <bpmn:sequenceFlow id="f04_33" sourceRef="t_skipai" targetRef="g_merge4"/>
+    <bpmn:sequenceFlow id="f04_34" sourceRef="g_merge4" targetRef="t_review"/>
+    <bpmn:sequenceFlow id="f04_35" sourceRef="t_review" targetRef="e_done4"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="DI_Proc_04" name="04 - Budget planning and AI explanation">
+    <bpmndi:BPMNPlane id="Plane_Proc_04" bpmnElement="Proc_04">
+      <bpmndi:BPMNShape id="s4_di" bpmnElement="s4">
+        <dc:Bounds x="292" y="60" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="101" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_reenter_di" bpmnElement="g_reenter">
+        <dc:Bounds x="285" y="246" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_enter_di" bpmnElement="t_enter">
+        <dc:Bounds x="230" y="446" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_reval_di" bpmnElement="g_reval">
+        <dc:Bounds x="285" y="676" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_valamt_di" bpmnElement="t_valamt">
+        <dc:Bounds x="230" y="876" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_inputok_di" bpmnElement="g_inputok">
+        <dc:Bounds x="285" y="1106" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="1161" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_valerr_di" bpmnElement="t_valerr">
+        <dc:Bounds x="115" y="1306" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_selrule_di" bpmnElement="t_selrule">
+        <dc:Bounds x="345" y="1306" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_correct4_di" bpmnElement="t_correct4">
+        <dc:Bounds x="115" y="1536" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_recheckrule_di" bpmnElement="g_recheckrule">
+        <dc:Bounds x="400" y="1551" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_checkrule_di" bpmnElement="t_checkrule">
+        <dc:Bounds x="230" y="1766" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_ruleok_di" bpmnElement="g_ruleok">
+        <dc:Bounds x="285" y="1996" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="2051" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_explainrule_di" bpmnElement="t_explainrule">
+        <dc:Bounds x="115" y="2196" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_calc_di" bpmnElement="t_calc">
+        <dc:Bounds x="345" y="2196" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_chooserule_di" bpmnElement="t_chooserule">
+        <dc:Bounds x="115" y="2426" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_checkfx_di" bpmnElement="t_checkfx">
+        <dc:Bounds x="345" y="2426" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_feasible_di" bpmnElement="g_feasible">
+        <dc:Bounds x="285" y="2656" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="2711" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_flag_di" bpmnElement="t_flag">
+        <dc:Bounds x="115" y="2856" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_display_di" bpmnElement="t_display">
+        <dc:Bounds x="345" y="2856" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_adjust_di" bpmnElement="t_adjust">
+        <dc:Bounds x="115" y="3086" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_saveplan_di" bpmnElement="t_saveplan">
+        <dc:Bounds x="345" y="3086" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_consent_di" bpmnElement="g_consent">
+        <dc:Bounds x="285" y="3316" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="3371" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_aggregate_di" bpmnElement="t_aggregate">
+        <dc:Bounds x="115" y="3516" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_skipai_di" bpmnElement="t_skipai">
+        <dc:Bounds x="345" y="3516" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_reqai_di" bpmnElement="t_reqai">
+        <dc:Bounds x="230" y="3746" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_airesp_di" bpmnElement="g_airesp">
+        <dc:Bounds x="285" y="3976" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="4031" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_ailbl_di" bpmnElement="t_ailbl">
+        <dc:Bounds x="115" y="4176" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_predef_di" bpmnElement="t_predef">
+        <dc:Bounds x="345" y="4176" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_merge4_di" bpmnElement="g_merge4">
+        <dc:Bounds x="285" y="4406" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_review_di" bpmnElement="t_review">
+        <dc:Bounds x="230" y="4606" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e_done4_di" bpmnElement="e_done4">
+        <dc:Bounds x="292" y="4836" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="4877" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f04_1_di" bpmnElement="f04_1">
+        <di:waypoint x="310" y="96"/>
+        <di:waypoint x="310" y="246"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_2_di" bpmnElement="f04_2">
+        <di:waypoint x="310" y="296"/>
+        <di:waypoint x="310" y="446"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_3_di" bpmnElement="f04_3">
+        <di:waypoint x="310" y="526"/>
+        <di:waypoint x="310" y="676"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_4_di" bpmnElement="f04_4">
+        <di:waypoint x="310" y="726"/>
+        <di:waypoint x="310" y="876"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_5_di" bpmnElement="f04_5">
+        <di:waypoint x="310" y="956"/>
+        <di:waypoint x="310" y="1106"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_6_di" bpmnElement="f04_6">
+        <di:waypoint x="310" y="1156"/>
+        <di:waypoint x="310" y="1231"/>
+        <di:waypoint x="195" y="1231"/>
+        <di:waypoint x="195" y="1306"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="1209" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_7_di" bpmnElement="f04_7">
+        <di:waypoint x="310" y="1156"/>
+        <di:waypoint x="310" y="1231"/>
+        <di:waypoint x="425" y="1231"/>
+        <di:waypoint x="425" y="1306"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="1209" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_8_di" bpmnElement="f04_8">
+        <di:waypoint x="195" y="1386"/>
+        <di:waypoint x="195" y="1536"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_9_di" bpmnElement="f04_9">
+        <di:waypoint x="275" y="1576"/>
+        <di:waypoint x="335" y="1576"/>
+        <di:waypoint x="335" y="271"/>
+        <di:waypoint x="335" y="271"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="340" y="249" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_10_di" bpmnElement="f04_10">
+        <di:waypoint x="425" y="1386"/>
+        <di:waypoint x="425" y="1551"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_11_di" bpmnElement="f04_11">
+        <di:waypoint x="425" y="1601"/>
+        <di:waypoint x="425" y="1683"/>
+        <di:waypoint x="310" y="1683"/>
+        <di:waypoint x="310" y="1766"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_12_di" bpmnElement="f04_12">
+        <di:waypoint x="310" y="1846"/>
+        <di:waypoint x="310" y="1996"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_13_di" bpmnElement="f04_13">
+        <di:waypoint x="310" y="2046"/>
+        <di:waypoint x="310" y="2121"/>
+        <di:waypoint x="195" y="2121"/>
+        <di:waypoint x="195" y="2196"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="2099" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_14_di" bpmnElement="f04_14">
+        <di:waypoint x="310" y="2046"/>
+        <di:waypoint x="310" y="2121"/>
+        <di:waypoint x="425" y="2121"/>
+        <di:waypoint x="425" y="2196"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="2099" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_15_di" bpmnElement="f04_15">
+        <di:waypoint x="195" y="2276"/>
+        <di:waypoint x="195" y="2426"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_16_di" bpmnElement="f04_16">
+        <di:waypoint x="275" y="2466"/>
+        <di:waypoint x="335" y="2466"/>
+        <di:waypoint x="335" y="1576"/>
+        <di:waypoint x="450" y="1576"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="340" y="1554" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_17_di" bpmnElement="f04_17">
+        <di:waypoint x="425" y="2276"/>
+        <di:waypoint x="425" y="2426"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_18_di" bpmnElement="f04_18">
+        <di:waypoint x="425" y="2506"/>
+        <di:waypoint x="425" y="2581"/>
+        <di:waypoint x="310" y="2581"/>
+        <di:waypoint x="310" y="2656"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_19_di" bpmnElement="f04_19">
+        <di:waypoint x="310" y="2706"/>
+        <di:waypoint x="310" y="2781"/>
+        <di:waypoint x="195" y="2781"/>
+        <di:waypoint x="195" y="2856"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="2759" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_20_di" bpmnElement="f04_20">
+        <di:waypoint x="310" y="2706"/>
+        <di:waypoint x="310" y="2781"/>
+        <di:waypoint x="425" y="2781"/>
+        <di:waypoint x="425" y="2856"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="2759" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_21_di" bpmnElement="f04_21">
+        <di:waypoint x="195" y="2936"/>
+        <di:waypoint x="195" y="3086"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_22_di" bpmnElement="f04_22">
+        <di:waypoint x="275" y="3126"/>
+        <di:waypoint x="335" y="3126"/>
+        <di:waypoint x="335" y="701"/>
+        <di:waypoint x="335" y="701"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="340" y="679" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_23_di" bpmnElement="f04_23">
+        <di:waypoint x="425" y="2936"/>
+        <di:waypoint x="425" y="3086"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_24_di" bpmnElement="f04_24">
+        <di:waypoint x="425" y="3166"/>
+        <di:waypoint x="425" y="3241"/>
+        <di:waypoint x="310" y="3241"/>
+        <di:waypoint x="310" y="3316"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_25_di" bpmnElement="f04_25">
+        <di:waypoint x="310" y="3366"/>
+        <di:waypoint x="310" y="3441"/>
+        <di:waypoint x="195" y="3441"/>
+        <di:waypoint x="195" y="3516"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="3419" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_26_di" bpmnElement="f04_26">
+        <di:waypoint x="310" y="3366"/>
+        <di:waypoint x="310" y="3441"/>
+        <di:waypoint x="425" y="3441"/>
+        <di:waypoint x="425" y="3516"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="3419" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_27_di" bpmnElement="f04_27">
+        <di:waypoint x="195" y="3596"/>
+        <di:waypoint x="195" y="3671"/>
+        <di:waypoint x="310" y="3671"/>
+        <di:waypoint x="310" y="3746"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_28_di" bpmnElement="f04_28">
+        <di:waypoint x="310" y="3826"/>
+        <di:waypoint x="310" y="3976"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_29_di" bpmnElement="f04_29">
+        <di:waypoint x="310" y="4026"/>
+        <di:waypoint x="310" y="4101"/>
+        <di:waypoint x="195" y="4101"/>
+        <di:waypoint x="195" y="4176"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="4079" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_30_di" bpmnElement="f04_30">
+        <di:waypoint x="310" y="4026"/>
+        <di:waypoint x="310" y="4101"/>
+        <di:waypoint x="425" y="4101"/>
+        <di:waypoint x="425" y="4176"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="4079" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_31_di" bpmnElement="f04_31">
+        <di:waypoint x="195" y="4256"/>
+        <di:waypoint x="195" y="4331"/>
+        <di:waypoint x="310" y="4331"/>
+        <di:waypoint x="310" y="4406"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_32_di" bpmnElement="f04_32">
+        <di:waypoint x="425" y="4256"/>
+        <di:waypoint x="425" y="4331"/>
+        <di:waypoint x="310" y="4331"/>
+        <di:waypoint x="310" y="4406"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_33_di" bpmnElement="f04_33">
+        <di:waypoint x="425" y="3596"/>
+        <di:waypoint x="425" y="4001"/>
+        <di:waypoint x="310" y="4001"/>
+        <di:waypoint x="310" y="4406"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_34_di" bpmnElement="f04_34">
+        <di:waypoint x="310" y="4456"/>
+        <di:waypoint x="310" y="4606"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f04_35_di" bpmnElement="f04_35">
+        <di:waypoint x="310" y="4686"/>
+        <di:waypoint x="310" y="4836"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

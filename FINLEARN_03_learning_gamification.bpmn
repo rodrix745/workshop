@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs_Proc_03" targetNamespace="http://finlearn.unal.edu.co/bpmn" exporter="FINLEARN Workshop 2 - corrected" exporterVersion="3.0">
+  <bpmn:process id="Proc_03" name="03 - Learning and gamification" isExecutable="false">
+    <bpmn:startEvent id="s3" name="Start">
+      <bpmn:outgoing>f03_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t_select" name="Select route / level / module">
+      <bpmn:incoming>f03_1</bpmn:incoming>
+      <bpmn:outgoing>f03_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_load" name="Load published content">
+      <bpmn:incoming>f03_2</bpmn:incoming>
+      <bpmn:outgoing>f03_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_check" name="Check publication + prerequisites">
+      <bpmn:incoming>f03_3</bpmn:incoming>
+      <bpmn:outgoing>f03_4</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_access" name="Access allowed?">
+      <bpmn:incoming>f03_4</bpmn:incoming>
+      <bpmn:outgoing>f03_5</bpmn:outgoing>
+      <bpmn:outgoing>f03_6</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_locked" name="Show locked lesson + requirements">
+      <bpmn:incoming>f03_5</bpmn:incoming>
+      <bpmn:outgoing>f03_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_openlesson" name="Open micro-lesson">
+      <bpmn:incoming>f03_6</bpmn:incoming>
+      <bpmn:outgoing>f03_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="e_locked" name="End">
+      <bpmn:incoming>f03_7</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="t_complete" name="Complete lesson + activities">
+      <bpmn:incoming>f03_8</bpmn:incoming>
+      <bpmn:outgoing>f03_9</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_quiz" name="Quiz included?">
+      <bpmn:incoming>f03_9</bpmn:incoming>
+      <bpmn:outgoing>f03_10</bpmn:outgoing>
+      <bpmn:outgoing>f03_16</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:exclusiveGateway id="g_retry3">
+      <bpmn:incoming>f03_10</bpmn:incoming>
+      <bpmn:incoming>f03_19</bpmn:incoming>
+      <bpmn:outgoing>f03_11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_answer" name="Answer quiz">
+      <bpmn:incoming>f03_11</bpmn:incoming>
+      <bpmn:outgoing>f03_12</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_grade" name="Grade + prepare feedback">
+      <bpmn:incoming>f03_12</bpmn:incoming>
+      <bpmn:outgoing>f03_13</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_passed" name="Passed?">
+      <bpmn:incoming>f03_13</bpmn:incoming>
+      <bpmn:outgoing>f03_14</bpmn:outgoing>
+      <bpmn:outgoing>f03_15</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_feedback" name="Show feedback">
+      <bpmn:incoming>f03_14</bpmn:incoming>
+      <bpmn:outgoing>f03_17</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_saveres" name="Save progress + result">
+      <bpmn:incoming>f03_15</bpmn:incoming>
+      <bpmn:incoming>f03_16</bpmn:incoming>
+      <bpmn:outgoing>f03_21</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:userTask id="t_retryq" name="Retry quiz">
+      <bpmn:incoming>f03_17</bpmn:incoming>
+      <bpmn:outgoing>f03_18</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_another" name="Another attempt?">
+      <bpmn:incoming>f03_18</bpmn:incoming>
+      <bpmn:outgoing>f03_19</bpmn:outgoing>
+      <bpmn:outgoing>f03_20</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_saveinc" name="Save incomplete progress">
+      <bpmn:incoming>f03_20</bpmn:incoming>
+      <bpmn:outgoing>f03_23</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_xp" name="Update XP, badges + streak">
+      <bpmn:incoming>f03_21</bpmn:incoming>
+      <bpmn:outgoing>f03_22</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_merge3">
+      <bpmn:incoming>f03_22</bpmn:incoming>
+      <bpmn:incoming>f03_23</bpmn:incoming>
+      <bpmn:outgoing>f03_24</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_dash" name="View progress dashboard">
+      <bpmn:incoming>f03_24</bpmn:incoming>
+      <bpmn:outgoing>f03_25</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:endEvent id="e_done3" name="End">
+      <bpmn:incoming>f03_25</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f03_1" sourceRef="s3" targetRef="t_select"/>
+    <bpmn:sequenceFlow id="f03_2" sourceRef="t_select" targetRef="t_load"/>
+    <bpmn:sequenceFlow id="f03_3" sourceRef="t_load" targetRef="t_check"/>
+    <bpmn:sequenceFlow id="f03_4" sourceRef="t_check" targetRef="g_access"/>
+    <bpmn:sequenceFlow id="f03_5" sourceRef="g_access" targetRef="t_locked" name="No"/>
+    <bpmn:sequenceFlow id="f03_6" sourceRef="g_access" targetRef="t_openlesson" name="Yes"/>
+    <bpmn:sequenceFlow id="f03_7" sourceRef="t_locked" targetRef="e_locked"/>
+    <bpmn:sequenceFlow id="f03_8" sourceRef="t_openlesson" targetRef="t_complete"/>
+    <bpmn:sequenceFlow id="f03_9" sourceRef="t_complete" targetRef="g_quiz"/>
+    <bpmn:sequenceFlow id="f03_10" sourceRef="g_quiz" targetRef="g_retry3" name="Yes"/>
+    <bpmn:sequenceFlow id="f03_11" sourceRef="g_retry3" targetRef="t_answer"/>
+    <bpmn:sequenceFlow id="f03_12" sourceRef="t_answer" targetRef="t_grade"/>
+    <bpmn:sequenceFlow id="f03_13" sourceRef="t_grade" targetRef="g_passed"/>
+    <bpmn:sequenceFlow id="f03_14" sourceRef="g_passed" targetRef="t_feedback" name="No"/>
+    <bpmn:sequenceFlow id="f03_15" sourceRef="g_passed" targetRef="t_saveres" name="Yes"/>
+    <bpmn:sequenceFlow id="f03_16" sourceRef="g_quiz" targetRef="t_saveres" name="No"/>
+    <bpmn:sequenceFlow id="f03_17" sourceRef="t_feedback" targetRef="t_retryq"/>
+    <bpmn:sequenceFlow id="f03_18" sourceRef="t_retryq" targetRef="g_another"/>
+    <bpmn:sequenceFlow id="f03_19" sourceRef="g_another" targetRef="g_retry3" name="Yes"/>
+    <bpmn:sequenceFlow id="f03_20" sourceRef="g_another" targetRef="t_saveinc" name="No"/>
+    <bpmn:sequenceFlow id="f03_21" sourceRef="t_saveres" targetRef="t_xp"/>
+    <bpmn:sequenceFlow id="f03_22" sourceRef="t_xp" targetRef="g_merge3"/>
+    <bpmn:sequenceFlow id="f03_23" sourceRef="t_saveinc" targetRef="g_merge3"/>
+    <bpmn:sequenceFlow id="f03_24" sourceRef="g_merge3" targetRef="t_dash"/>
+    <bpmn:sequenceFlow id="f03_25" sourceRef="t_dash" targetRef="e_done3"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="DI_Proc_03" name="03 - Learning and gamification">
+    <bpmndi:BPMNPlane id="Plane_Proc_03" bpmnElement="Proc_03">
+      <bpmndi:BPMNShape id="s3_di" bpmnElement="s3">
+        <dc:Bounds x="292" y="60" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="101" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_select_di" bpmnElement="t_select">
+        <dc:Bounds x="230" y="246" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_load_di" bpmnElement="t_load">
+        <dc:Bounds x="230" y="476" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_check_di" bpmnElement="t_check">
+        <dc:Bounds x="230" y="706" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_access_di" bpmnElement="g_access">
+        <dc:Bounds x="285" y="936" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="991" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_locked_di" bpmnElement="t_locked">
+        <dc:Bounds x="115" y="1136" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_openlesson_di" bpmnElement="t_openlesson">
+        <dc:Bounds x="345" y="1136" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e_locked_di" bpmnElement="e_locked">
+        <dc:Bounds x="177" y="1388" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="152" y="1429" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_complete_di" bpmnElement="t_complete">
+        <dc:Bounds x="345" y="1366" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_quiz_di" bpmnElement="g_quiz">
+        <dc:Bounds x="285" y="1596" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="1651" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_retry3_di" bpmnElement="g_retry3">
+        <dc:Bounds x="285" y="1796" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_answer_di" bpmnElement="t_answer">
+        <dc:Bounds x="230" y="1996" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_grade_di" bpmnElement="t_grade">
+        <dc:Bounds x="230" y="2226" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_passed_di" bpmnElement="g_passed">
+        <dc:Bounds x="285" y="2456" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="2511" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_feedback_di" bpmnElement="t_feedback">
+        <dc:Bounds x="115" y="2656" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_saveres_di" bpmnElement="t_saveres">
+        <dc:Bounds x="345" y="2656" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_retryq_di" bpmnElement="t_retryq">
+        <dc:Bounds x="115" y="2886" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_another_di" bpmnElement="g_another">
+        <dc:Bounds x="285" y="3116" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="260" y="3171" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_saveinc_di" bpmnElement="t_saveinc">
+        <dc:Bounds x="230" y="3316" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_xp_di" bpmnElement="t_xp">
+        <dc:Bounds x="345" y="2886" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_merge3_di" bpmnElement="g_merge3">
+        <dc:Bounds x="285" y="3546" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_dash_di" bpmnElement="t_dash">
+        <dc:Bounds x="230" y="3746" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e_done3_di" bpmnElement="e_done3">
+        <dc:Bounds x="292" y="3976" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="267" y="4017" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f03_1_di" bpmnElement="f03_1">
+        <di:waypoint x="310" y="96"/>
+        <di:waypoint x="310" y="246"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_2_di" bpmnElement="f03_2">
+        <di:waypoint x="310" y="326"/>
+        <di:waypoint x="310" y="476"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_3_di" bpmnElement="f03_3">
+        <di:waypoint x="310" y="556"/>
+        <di:waypoint x="310" y="706"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_4_di" bpmnElement="f03_4">
+        <di:waypoint x="310" y="786"/>
+        <di:waypoint x="310" y="936"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_5_di" bpmnElement="f03_5">
+        <di:waypoint x="310" y="986"/>
+        <di:waypoint x="310" y="1061"/>
+        <di:waypoint x="195" y="1061"/>
+        <di:waypoint x="195" y="1136"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="1039" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_6_di" bpmnElement="f03_6">
+        <di:waypoint x="310" y="986"/>
+        <di:waypoint x="310" y="1061"/>
+        <di:waypoint x="425" y="1061"/>
+        <di:waypoint x="425" y="1136"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="1039" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_7_di" bpmnElement="f03_7">
+        <di:waypoint x="195" y="1216"/>
+        <di:waypoint x="195" y="1388"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_8_di" bpmnElement="f03_8">
+        <di:waypoint x="425" y="1216"/>
+        <di:waypoint x="425" y="1366"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_9_di" bpmnElement="f03_9">
+        <di:waypoint x="425" y="1446"/>
+        <di:waypoint x="425" y="1521"/>
+        <di:waypoint x="310" y="1521"/>
+        <di:waypoint x="310" y="1596"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_10_di" bpmnElement="f03_10">
+        <di:waypoint x="310" y="1646"/>
+        <di:waypoint x="310" y="1796"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="315" y="1774" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_11_di" bpmnElement="f03_11">
+        <di:waypoint x="310" y="1846"/>
+        <di:waypoint x="310" y="1996"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_12_di" bpmnElement="f03_12">
+        <di:waypoint x="310" y="2076"/>
+        <di:waypoint x="310" y="2226"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_13_di" bpmnElement="f03_13">
+        <di:waypoint x="310" y="2306"/>
+        <di:waypoint x="310" y="2456"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_14_di" bpmnElement="f03_14">
+        <di:waypoint x="310" y="2506"/>
+        <di:waypoint x="310" y="2581"/>
+        <di:waypoint x="195" y="2581"/>
+        <di:waypoint x="195" y="2656"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="2559" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_15_di" bpmnElement="f03_15">
+        <di:waypoint x="310" y="2506"/>
+        <di:waypoint x="310" y="2581"/>
+        <di:waypoint x="425" y="2581"/>
+        <di:waypoint x="425" y="2656"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="2559" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_16_di" bpmnElement="f03_16">
+        <di:waypoint x="310" y="1646"/>
+        <di:waypoint x="310" y="2151"/>
+        <di:waypoint x="425" y="2151"/>
+        <di:waypoint x="425" y="2656"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="2129" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_17_di" bpmnElement="f03_17">
+        <di:waypoint x="195" y="2736"/>
+        <di:waypoint x="195" y="2886"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_18_di" bpmnElement="f03_18">
+        <di:waypoint x="195" y="2966"/>
+        <di:waypoint x="195" y="3041"/>
+        <di:waypoint x="310" y="3041"/>
+        <di:waypoint x="310" y="3116"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_19_di" bpmnElement="f03_19">
+        <di:waypoint x="285" y="3141"/>
+        <di:waypoint x="225" y="3141"/>
+        <di:waypoint x="225" y="1821"/>
+        <di:waypoint x="285" y="1821"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="230" y="1799" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_20_di" bpmnElement="f03_20">
+        <di:waypoint x="310" y="3166"/>
+        <di:waypoint x="310" y="3316"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="315" y="3294" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_21_di" bpmnElement="f03_21">
+        <di:waypoint x="425" y="2736"/>
+        <di:waypoint x="425" y="2886"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_22_di" bpmnElement="f03_22">
+        <di:waypoint x="425" y="2966"/>
+        <di:waypoint x="425" y="3256"/>
+        <di:waypoint x="310" y="3256"/>
+        <di:waypoint x="310" y="3546"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_23_di" bpmnElement="f03_23">
+        <di:waypoint x="310" y="3396"/>
+        <di:waypoint x="310" y="3546"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_24_di" bpmnElement="f03_24">
+        <di:waypoint x="310" y="3596"/>
+        <di:waypoint x="310" y="3746"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f03_25_di" bpmnElement="f03_25">
+        <di:waypoint x="310" y="3826"/>
+        <di:waypoint x="310" y="3976"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
