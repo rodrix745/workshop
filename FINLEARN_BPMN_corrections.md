@@ -112,10 +112,20 @@ problems were the same across the six pages:
   management user tasks converge on a **merge gateway** before `Validate changes +
   constraints` → **BR-31, BR-32, BR-34, BR-35**.
 
+## Diagram layout
+
+Each process is emitted as its **own BPMN diagram** with an automatic layered
+(top-to-bottom) layout: nodes are ranked by distance from the start event and
+spread across columns so there are **no overlapping shapes** and loop-back flows
+(the gateway merges) route cleanly around the side. This avoids the overlapping,
+unreadable auto-arrange that appears when a tool has to place nodes with no DI
+coordinates.
+
 ## How to open
 
 1. Open Bizagi Modeler → *File ▸ Import ▸ BPMN 2.0 (.bpmn)* and choose
-   `FINLEARN_corrected.bpmn`.
+   `FINLEARN_corrected.bpmn`. Each of the six processes opens as its own diagram
+   (use the diagram/model tree to switch between them).
 2. Or drag the file onto <https://demo.bpmn.io> to view/edit in the browser.
 
 > The `.bpmn` file is the correction; Bizagi reads this standard format directly.
