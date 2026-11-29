@@ -5,12 +5,29 @@ process diagrams** shown in `Workshop_2_Part_2.pdf`, using strict BPMN 2.0
 conventions and keeping the full behaviour described in `Workshop_2_Part_1 (1).pdf`
 (system domain, actors and the 42 business rules BR-01…BR-42).
 
-## Deliverable
+## Deliverables
 
-- **`FINLEARN_corrected.bpmn`** — BPMN 2.0 XML with all six processes and their
-  diagram layout (BPMNDI). Import it into **Bizagi Modeler**, Camunda Modeler or
-  [bpmn.io / demo.bpmn.io](https://demo.bpmn.io). Each process opens as its own
-  diagram.
+Two equivalent presentations are provided — pick whichever imports best for you:
+
+1. **Six standalone files** (recommended for Bizagi): each process in its own
+   `.bpmn`, so every diagram opens clean and isolated with no risk of the
+   diagrams piling on top of each other.
+   - `FINLEARN_01_account_access.bpmn`
+   - `FINLEARN_02_password_recovery.bpmn`
+   - `FINLEARN_03_learning_gamification.bpmn`
+   - `FINLEARN_04_budget_ai.bpmn`
+   - `FINLEARN_05_simulation.bpmn`
+   - `FINLEARN_06_administration.bpmn`
+2. **`FINLEARN_corrected.bpmn`** — a single file with a **collaboration of six
+   pools stacked vertically** (one pool per process). Everything in one diagram,
+   with the pools separated so nothing overlaps.
+
+> Earlier the single file placed all six `<process>` elements in the same
+> coordinate space, so Bizagi drew them overlapping. The collaboration version
+> fixes that by giving each process its own pool at a distinct vertical offset.
+
+Import any of them into **Bizagi Modeler**, Camunda Modeler or
+[demo.bpmn.io](https://demo.bpmn.io).
 
 Processes included:
 
@@ -114,19 +131,25 @@ problems were the same across the six pages:
 
 ## Diagram layout
 
-Each process is emitted as its **own BPMN diagram** with an automatic layered
-(top-to-bottom) layout: nodes are ranked by distance from the start event and
-spread across columns so there are **no overlapping shapes** and loop-back flows
-(the gateway merges) route cleanly around the side. This avoids the overlapping,
-unreadable auto-arrange that appears when a tool has to place nodes with no DI
-coordinates.
+Positions are computed with an automatic layered (top-to-bottom) layout: nodes
+are ranked by distance from the start event and spread across centered columns,
+so there are **no overlapping shapes** and loop-back flows (the gateway merges)
+route cleanly around the side. In the collaboration file each process is placed
+inside its own pool at a distinct vertical offset, so the six pools never
+overlap each other either (verified: 0 node overlaps, 0 pool overlaps).
 
 ## How to open
 
-1. Open Bizagi Modeler → *File ▸ Import ▸ BPMN 2.0 (.bpmn)* and choose
-   `FINLEARN_corrected.bpmn`. Each of the six processes opens as its own diagram
-   (use the diagram/model tree to switch between them).
-2. Or drag the file onto <https://demo.bpmn.io> to view/edit in the browser.
+1. **Bizagi Modeler** → *File ▸ Import ▸ BPMN 2.0 (.bpmn)*.
+   - For the cleanest result, import the six `FINLEARN_0X_*.bpmn` files (one at a
+     time); each is a separate, self-contained diagram.
+   - Or import `FINLEARN_corrected.bpmn` to get all six as stacked pools in one
+     diagram.
+2. Or drag any file onto <https://demo.bpmn.io> to view/edit in the browser.
+
+## Regenerating
+
+`python3 build_bpmn.py` rewrites all seven `.bpmn` files from the logical model.
 
 > The `.bpmn` file is the correction; Bizagi reads this standard format directly.
 > Bizagi's native `.bpm` is a proprietary/binary format that can only be written

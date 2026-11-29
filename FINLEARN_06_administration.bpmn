@@ -1,0 +1,294 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="defs_Proc_06" targetNamespace="http://finlearn.unal.edu.co/bpmn" exporter="FINLEARN Workshop 2 - corrected" exporterVersion="3.0">
+  <bpmn:process id="Proc_06" name="06 - Platform administration" isExecutable="false">
+    <bpmn:startEvent id="s6" name="Start">
+      <bpmn:outgoing>f06_1</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:userTask id="t_reqop" name="Request admin operation">
+      <bpmn:incoming>f06_1</bpmn:incoming>
+      <bpmn:outgoing>f06_2</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:serviceTask id="t_verrole" name="Verify role server-side">
+      <bpmn:incoming>f06_2</bpmn:incoming>
+      <bpmn:outgoing>f06_3</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:exclusiveGateway id="g_auth" name="Authorized admin?">
+      <bpmn:incoming>f06_3</bpmn:incoming>
+      <bpmn:outgoing>f06_4</bpmn:outgoing>
+      <bpmn:outgoing>f06_5</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_deny" name="Deny + log access attempt">
+      <bpmn:incoming>f06_4</bpmn:incoming>
+      <bpmn:outgoing>f06_6</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_opendash" name="Open admin dashboard">
+      <bpmn:incoming>f06_5</bpmn:incoming>
+      <bpmn:outgoing>f06_7</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="e_deny" name="End">
+      <bpmn:incoming>f06_6</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:userTask id="t_selmod" name="Select module">
+      <bpmn:incoming>f06_7</bpmn:incoming>
+      <bpmn:outgoing>f06_8</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_area" name="Select management area">
+      <bpmn:incoming>f06_8</bpmn:incoming>
+      <bpmn:outgoing>f06_9</bpmn:outgoing>
+      <bpmn:outgoing>f06_10</bpmn:outgoing>
+      <bpmn:outgoing>f06_11</bpmn:outgoing>
+      <bpmn:outgoing>f06_12</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:userTask id="t_accounts" name="Manage accounts + roles">
+      <bpmn:incoming>f06_9</bpmn:incoming>
+      <bpmn:outgoing>f06_13</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_content" name="Manage learning content + status">
+      <bpmn:incoming>f06_10</bpmn:incoming>
+      <bpmn:outgoing>f06_14</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_rules" name="Manage budget allocation rules">
+      <bpmn:incoming>f06_11</bpmn:incoming>
+      <bpmn:outgoing>f06_15</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:userTask id="t_scen" name="Manage simulation scenarios">
+      <bpmn:incoming>f06_12</bpmn:incoming>
+      <bpmn:outgoing>f06_16</bpmn:outgoing>
+    </bpmn:userTask>
+    <bpmn:exclusiveGateway id="g_areamerge">
+      <bpmn:incoming>f06_13</bpmn:incoming>
+      <bpmn:incoming>f06_14</bpmn:incoming>
+      <bpmn:incoming>f06_15</bpmn:incoming>
+      <bpmn:incoming>f06_16</bpmn:incoming>
+      <bpmn:outgoing>f06_17</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:serviceTask id="t_valchg" name="Validate changes + constraints">
+      <bpmn:incoming>f06_17</bpmn:incoming>
+      <bpmn:outgoing>f06_18</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_savechg" name="Save changes">
+      <bpmn:incoming>f06_18</bpmn:incoming>
+      <bpmn:outgoing>f06_19</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:serviceTask id="t_apply6" name="Apply to future operations">
+      <bpmn:incoming>f06_19</bpmn:incoming>
+      <bpmn:outgoing>f06_20</bpmn:outgoing>
+    </bpmn:serviceTask>
+    <bpmn:endEvent id="e_done6" name="End">
+      <bpmn:incoming>f06_20</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f06_1" sourceRef="s6" targetRef="t_reqop"/>
+    <bpmn:sequenceFlow id="f06_2" sourceRef="t_reqop" targetRef="t_verrole"/>
+    <bpmn:sequenceFlow id="f06_3" sourceRef="t_verrole" targetRef="g_auth"/>
+    <bpmn:sequenceFlow id="f06_4" sourceRef="g_auth" targetRef="t_deny" name="No"/>
+    <bpmn:sequenceFlow id="f06_5" sourceRef="g_auth" targetRef="t_opendash" name="Yes"/>
+    <bpmn:sequenceFlow id="f06_6" sourceRef="t_deny" targetRef="e_deny"/>
+    <bpmn:sequenceFlow id="f06_7" sourceRef="t_opendash" targetRef="t_selmod"/>
+    <bpmn:sequenceFlow id="f06_8" sourceRef="t_selmod" targetRef="g_area"/>
+    <bpmn:sequenceFlow id="f06_9" sourceRef="g_area" targetRef="t_accounts" name="Accounts"/>
+    <bpmn:sequenceFlow id="f06_10" sourceRef="g_area" targetRef="t_content" name="Content"/>
+    <bpmn:sequenceFlow id="f06_11" sourceRef="g_area" targetRef="t_rules" name="Budget rules"/>
+    <bpmn:sequenceFlow id="f06_12" sourceRef="g_area" targetRef="t_scen" name="Scenarios"/>
+    <bpmn:sequenceFlow id="f06_13" sourceRef="t_accounts" targetRef="g_areamerge"/>
+    <bpmn:sequenceFlow id="f06_14" sourceRef="t_content" targetRef="g_areamerge"/>
+    <bpmn:sequenceFlow id="f06_15" sourceRef="t_rules" targetRef="g_areamerge"/>
+    <bpmn:sequenceFlow id="f06_16" sourceRef="t_scen" targetRef="g_areamerge"/>
+    <bpmn:sequenceFlow id="f06_17" sourceRef="g_areamerge" targetRef="t_valchg"/>
+    <bpmn:sequenceFlow id="f06_18" sourceRef="t_valchg" targetRef="t_savechg"/>
+    <bpmn:sequenceFlow id="f06_19" sourceRef="t_savechg" targetRef="t_apply6"/>
+    <bpmn:sequenceFlow id="f06_20" sourceRef="t_apply6" targetRef="e_done6"/>
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="DI_Proc_06" name="06 - Platform administration">
+    <bpmndi:BPMNPlane id="Plane_Proc_06" bpmnElement="Proc_06">
+      <bpmndi:BPMNShape id="s6_di" bpmnElement="s6">
+        <dc:Bounds x="522" y="60" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="497" y="101" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_reqop_di" bpmnElement="t_reqop">
+        <dc:Bounds x="460" y="246" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_verrole_di" bpmnElement="t_verrole">
+        <dc:Bounds x="460" y="476" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_auth_di" bpmnElement="g_auth">
+        <dc:Bounds x="515" y="706" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="490" y="761" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_deny_di" bpmnElement="t_deny">
+        <dc:Bounds x="345" y="906" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_opendash_di" bpmnElement="t_opendash">
+        <dc:Bounds x="575" y="906" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e_deny_di" bpmnElement="e_deny">
+        <dc:Bounds x="407" y="1158" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="382" y="1199" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_selmod_di" bpmnElement="t_selmod">
+        <dc:Bounds x="575" y="1136" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_area_di" bpmnElement="g_area">
+        <dc:Bounds x="515" y="1366" width="50" height="50"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="490" y="1421" width="100" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_accounts_di" bpmnElement="t_accounts">
+        <dc:Bounds x="115" y="1566" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_content_di" bpmnElement="t_content">
+        <dc:Bounds x="345" y="1566" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_rules_di" bpmnElement="t_rules">
+        <dc:Bounds x="575" y="1566" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_scen_di" bpmnElement="t_scen">
+        <dc:Bounds x="805" y="1566" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="g_areamerge_di" bpmnElement="g_areamerge">
+        <dc:Bounds x="515" y="1796" width="50" height="50"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_valchg_di" bpmnElement="t_valchg">
+        <dc:Bounds x="460" y="1996" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_savechg_di" bpmnElement="t_savechg">
+        <dc:Bounds x="460" y="2226" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="t_apply6_di" bpmnElement="t_apply6">
+        <dc:Bounds x="460" y="2456" width="160" height="80"/>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="e_done6_di" bpmnElement="e_done6">
+        <dc:Bounds x="522" y="2686" width="36" height="36"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="497" y="2727" width="86" height="27"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="f06_1_di" bpmnElement="f06_1">
+        <di:waypoint x="540" y="96"/>
+        <di:waypoint x="540" y="246"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_2_di" bpmnElement="f06_2">
+        <di:waypoint x="540" y="326"/>
+        <di:waypoint x="540" y="476"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_3_di" bpmnElement="f06_3">
+        <di:waypoint x="540" y="556"/>
+        <di:waypoint x="540" y="706"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_4_di" bpmnElement="f06_4">
+        <di:waypoint x="540" y="756"/>
+        <di:waypoint x="540" y="831"/>
+        <di:waypoint x="425" y="831"/>
+        <di:waypoint x="425" y="906"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="809" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_5_di" bpmnElement="f06_5">
+        <di:waypoint x="540" y="756"/>
+        <di:waypoint x="540" y="831"/>
+        <di:waypoint x="655" y="831"/>
+        <di:waypoint x="655" y="906"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="660" y="809" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_6_di" bpmnElement="f06_6">
+        <di:waypoint x="425" y="986"/>
+        <di:waypoint x="425" y="1158"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_7_di" bpmnElement="f06_7">
+        <di:waypoint x="655" y="986"/>
+        <di:waypoint x="655" y="1136"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_8_di" bpmnElement="f06_8">
+        <di:waypoint x="655" y="1216"/>
+        <di:waypoint x="655" y="1291"/>
+        <di:waypoint x="540" y="1291"/>
+        <di:waypoint x="540" y="1366"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_9_di" bpmnElement="f06_9">
+        <di:waypoint x="540" y="1416"/>
+        <di:waypoint x="540" y="1491"/>
+        <di:waypoint x="195" y="1491"/>
+        <di:waypoint x="195" y="1566"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="200" y="1469" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_10_di" bpmnElement="f06_10">
+        <di:waypoint x="540" y="1416"/>
+        <di:waypoint x="540" y="1491"/>
+        <di:waypoint x="425" y="1491"/>
+        <di:waypoint x="425" y="1566"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="430" y="1469" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_11_di" bpmnElement="f06_11">
+        <di:waypoint x="540" y="1416"/>
+        <di:waypoint x="540" y="1491"/>
+        <di:waypoint x="655" y="1491"/>
+        <di:waypoint x="655" y="1566"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="660" y="1469" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_12_di" bpmnElement="f06_12">
+        <di:waypoint x="540" y="1416"/>
+        <di:waypoint x="540" y="1491"/>
+        <di:waypoint x="885" y="1491"/>
+        <di:waypoint x="885" y="1566"/>
+        <bpmndi:BPMNLabel>
+          <dc:Bounds x="890" y="1469" width="90" height="20"/>
+        </bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_13_di" bpmnElement="f06_13">
+        <di:waypoint x="195" y="1646"/>
+        <di:waypoint x="195" y="1721"/>
+        <di:waypoint x="540" y="1721"/>
+        <di:waypoint x="540" y="1796"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_14_di" bpmnElement="f06_14">
+        <di:waypoint x="425" y="1646"/>
+        <di:waypoint x="425" y="1721"/>
+        <di:waypoint x="540" y="1721"/>
+        <di:waypoint x="540" y="1796"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_15_di" bpmnElement="f06_15">
+        <di:waypoint x="655" y="1646"/>
+        <di:waypoint x="655" y="1721"/>
+        <di:waypoint x="540" y="1721"/>
+        <di:waypoint x="540" y="1796"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_16_di" bpmnElement="f06_16">
+        <di:waypoint x="885" y="1646"/>
+        <di:waypoint x="885" y="1721"/>
+        <di:waypoint x="540" y="1721"/>
+        <di:waypoint x="540" y="1796"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_17_di" bpmnElement="f06_17">
+        <di:waypoint x="540" y="1846"/>
+        <di:waypoint x="540" y="1996"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_18_di" bpmnElement="f06_18">
+        <di:waypoint x="540" y="2076"/>
+        <di:waypoint x="540" y="2226"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_19_di" bpmnElement="f06_19">
+        <di:waypoint x="540" y="2306"/>
+        <di:waypoint x="540" y="2456"/>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="f06_20_di" bpmnElement="f06_20">
+        <di:waypoint x="540" y="2536"/>
+        <di:waypoint x="540" y="2686"/>
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>

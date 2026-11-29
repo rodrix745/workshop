@@ -212,8 +212,17 @@ def route(layout, s, t, is_back):
 
 # ---------------- emision XML ----------------
 
-def emit(p):
+def emit(p, dx_off=0, dy_off=0, plane_el=None):
+    """Devuelve (process_xml, diagram_or_shapes_xml, (minx,miny,maxx,maxy)).
+
+    Si plane_el es None se emite un BPMNDiagram+BPMNPlane completo.
+    Si plane_el se da (id del elemento del plano, p.ej. una Collaboration),
+    se emiten SOLO las shapes/edges desplazadas (dx_off, dy_off) para
+    insertarlas dentro de un plano de colaboracion compartido.
+    """
     layout, back = compute_layout(p)
+    if dx_off or dy_off:
+        layout = {k: (x + dx_off, y + dy_off, w, h) for k, (x, y, w, h) in layout.items()}
     inc = defaultdict(list); out = defaultdict(list)
     for fid, s, t, lab in p.flows:
         out[s].append(fid); inc[t].append(fid)
@@ -238,32 +247,45 @@ def emit(p):
     L.append('  </bpmn:process>')
     proc_xml = "\n".join(L)
 
-    D = [f'  <bpmndi:BPMNDiagram id="DI_{p.pid}" name="{esc(p.name)}">',
-         f'    <bpmndi:BPMNPlane id="Plane_{p.pid}" bpmnElement="{p.pid}">']
+    # bounds del contenido ya desplazado
+    xs = [v[0] for v in layout.values()] + [v[0] + v[2] for v in layout.values()]
+    ys = [v[1] for v in layout.values()] + [v[1] + v[3] for v in layout.values()]
+    bounds = (min(xs), min(ys), max(xs), max(ys))
+
+    shapes = []
     for nid in p.order:
         kind, name = p.nodes[nid]
         x, y, w, h = layout[nid]
-        D.append(f'      <bpmndi:BPMNShape id="{nid}_di" bpmnElement="{nid}">')
-        D.append(f'        <dc:Bounds x="{int(x)}" y="{int(y)}" width="{int(w)}" height="{int(h)}"/>')
+        shapes.append(f'      <bpmndi:BPMNShape id="{nid}_di" bpmnElement="{nid}">')
+        shapes.append(f'        <dc:Bounds x="{int(x)}" y="{int(y)}" width="{int(w)}" height="{int(h)}"/>')
         if kind in ("start", "end", "gateway") and name:
-            D.append('        <bpmndi:BPMNLabel>')
-            D.append(f'          <dc:Bounds x="{int(x)-25}" y="{int(y)+int(h)+5}" width="{int(w)+50}" height="27"/>')
-            D.append('        </bpmndi:BPMNLabel>')
-        D.append('      </bpmndi:BPMNShape>')
+            shapes.append('        <bpmndi:BPMNLabel>')
+            shapes.append(f'          <dc:Bounds x="{int(x)-25}" y="{int(y)+int(h)+5}" width="{int(w)+50}" height="27"/>')
+            shapes.append('        </bpmndi:BPMNLabel>')
+        shapes.append('      </bpmndi:BPMNShape>')
     for fid, s, t, lab in p.flows:
         pts = route(layout, s, t, (s, t) in back)
-        D.append(f'      <bpmndi:BPMNEdge id="{fid}_di" bpmnElement="{fid}">')
+        shapes.append(f'      <bpmndi:BPMNEdge id="{fid}_di" bpmnElement="{fid}">')
         for px, py in pts:
-            D.append(f'        <di:waypoint x="{int(px)}" y="{int(py)}"/>')
+            shapes.append(f'        <di:waypoint x="{int(px)}" y="{int(py)}"/>')
         if lab:
             mx, my = pts[len(pts)//2]
-            D.append('        <bpmndi:BPMNLabel>')
-            D.append(f'          <dc:Bounds x="{int(mx)+5}" y="{int(my)-22}" width="90" height="20"/>')
-            D.append('        </bpmndi:BPMNLabel>')
-        D.append('      </bpmndi:BPMNEdge>')
-    D.append('    </bpmndi:BPMNPlane>')
-    D.append('  </bpmndi:BPMNDiagram>')
-    return proc_xml, "\n".join(D)
+            shapes.append('        <bpmndi:BPMNLabel>')
+            shapes.append(f'          <dc:Bounds x="{int(mx)+5}" y="{int(my)-22}" width="90" height="20"/>')
+            shapes.append('        </bpmndi:BPMNLabel>')
+        shapes.append('      </bpmndi:BPMNEdge>')
+    shapes_xml = "\n".join(shapes)
+
+    if plane_el is not None:
+        # modo colaboracion: solo shapes/edges (el plano lo abre quien llama)
+        return proc_xml, shapes_xml, bounds
+
+    D = [f'  <bpmndi:BPMNDiagram id="DI_{p.pid}" name="{esc(p.name)}">',
+         f'    <bpmndi:BPMNPlane id="Plane_{p.pid}" bpmnElement="{p.pid}">',
+         shapes_xml,
+         '    </bpmndi:BPMNPlane>',
+         '  </bpmndi:BPMNDiagram>']
+    return proc_xml, "\n".join(D), bounds
 
 
 # ---------------- definicion de los 6 procesos ----------------
@@ -584,29 +606,95 @@ def build_procs():
     return procs
 
 
-def main():
-    header = (
-        '<?xml version="1.0" encoding="UTF-8"?>\n'
-        '<bpmn:definitions '
-        'xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" '
-        'xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" '
-        'xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" '
-        'xmlns:di="http://www.omg.org/spec/DD/20100524/DI" '
-        'id="FINLEARN_defs" targetNamespace="http://finlearn.unal.edu.co/bpmn" '
-        'exporter="FINLEARN Workshop 2 - corrected" exporterVersion="2.0">'
-    )
-    procs = build_procs()
-    bodies, diagrams = [], []
+HEADER = (
+    '<?xml version="1.0" encoding="UTF-8"?>\n'
+    '<bpmn:definitions '
+    'xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" '
+    'xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" '
+    'xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" '
+    'xmlns:di="http://www.omg.org/spec/DD/20100524/DI" '
+    'id="{defid}" targetNamespace="http://finlearn.unal.edu.co/bpmn" '
+    'exporter="FINLEARN Workshop 2 - corrected" exporterVersion="3.0">'
+)
+
+# nombre de archivo limpio por proceso
+FILE_NAMES = {
+    "Proc_01": "FINLEARN_01_account_access.bpmn",
+    "Proc_02": "FINLEARN_02_password_recovery.bpmn",
+    "Proc_03": "FINLEARN_03_learning_gamification.bpmn",
+    "Proc_04": "FINLEARN_04_budget_ai.bpmn",
+    "Proc_05": "FINLEARN_05_simulation.bpmn",
+    "Proc_06": "FINLEARN_06_administration.bpmn",
+}
+
+
+def write_standalone(p):
+    """Un archivo .bpmn independiente por proceso (lo mas robusto en Bizagi)."""
+    px, dx, _ = emit(p)
+    doc = HEADER.format(defid=f"defs_{p.pid}") + "\n" + px + "\n" + dx + "\n</bpmn:definitions>\n"
+    fn = FILE_NAMES[p.pid]
+    with open(fn, "w", encoding="utf-8") as f:
+        f.write(doc)
+    return fn
+
+
+def write_collaboration(procs):
+    """Un unico archivo con 6 pools apilados verticalmente, sin solaparse."""
+    POOL_LABEL_W = 30      # franja del nombre del pool (vertical)
+    POOL_PAD = 40          # margen interno del pool
+    POOL_GAP = 80          # separacion entre pools
+    bodies = []            # <bpmn:process>
+    participants = []      # <bpmn:participant>
+    pool_shapes = []       # BPMNShape de cada pool
+    content_shapes = []    # shapes/edges del contenido
+
+    cur_y = 40
     for p in procs:
-        px, dx = emit(p)
-        bodies.append(px); diagrams.append(dx)
-    doc = header + "\n" + "\n".join(bodies) + "\n" + "\n".join(diagrams) + "\n</bpmn:definitions>\n"
+        # layout base para medir
+        _, shapes_xml, bounds = emit(p, plane_el="Collab")
+        minx, miny, maxx, maxy = bounds
+        cw = maxx - minx
+        ch = maxy - miny
+        # desplazamiento: dejar franja de etiqueta a la izquierda + padding
+        dx_off = (POOL_LABEL_W + POOL_PAD) - minx
+        dy_off = (cur_y + POOL_PAD) - miny
+        px, shapes_xml, _ = emit(p, dx_off=dx_off, dy_off=dy_off, plane_el="Collab")
+        bodies.append(px)
+        content_shapes.append(shapes_xml)
+        pool_w = POOL_LABEL_W + POOL_PAD * 2 + cw
+        pool_h = POOL_PAD * 2 + ch
+        part_id = f"Part_{p.pid}"
+        participants.append(f'    <bpmn:participant id="{part_id}" name="{esc(p.name)}" processRef="{p.pid}"/>')
+        pool_shapes.append(f'      <bpmndi:BPMNShape id="{part_id}_di" bpmnElement="{part_id}" isHorizontal="true">')
+        pool_shapes.append(f'        <dc:Bounds x="40" y="{int(cur_y)}" width="{int(pool_w)}" height="{int(pool_h)}"/>')
+        pool_shapes.append('      </bpmndi:BPMNShape>')
+        cur_y += pool_h + POOL_GAP
+
+    collab = ['  <bpmn:collaboration id="Collab">'] + participants + ['  </bpmn:collaboration>']
+    diagram = ['  <bpmndi:BPMNDiagram id="DI_Collab" name="FINLEARN - corrected processes">',
+               '    <bpmndi:BPMNPlane id="Plane_Collab" bpmnElement="Collab">']
+    diagram += pool_shapes
+    diagram += content_shapes
+    diagram += ['    </bpmndi:BPMNPlane>', '  </bpmndi:BPMNDiagram>']
+
+    doc = (HEADER.format(defid="FINLEARN_defs") + "\n"
+           + "\n".join(collab) + "\n"
+           + "\n".join(bodies) + "\n"
+           + "\n".join(diagram) + "\n</bpmn:definitions>\n")
     with open("FINLEARN_corrected.bpmn", "w", encoding="utf-8") as f:
         f.write(doc)
-    print("wrote FINLEARN_corrected.bpmn")
-    print("processes:", len(procs))
-    print("nodes:", sum(len(p.nodes) for p in procs))
-    print("flows:", sum(len(p.flows) for p in procs))
+
+
+def main():
+    procs = build_procs()
+    for p in procs:
+        fn = write_standalone(p)
+        print("wrote", fn)
+    write_collaboration(procs)
+    print("wrote FINLEARN_corrected.bpmn (collaboration, 6 pools)")
+    print("processes:", len(procs),
+          "nodes:", sum(len(p.nodes) for p in procs),
+          "flows:", sum(len(p.flows) for p in procs))
 
 
 if __name__ == "__main__":
